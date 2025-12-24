@@ -1,0 +1,112 @@
+
+
+**Запрос:** `SELECT * FROM medicines LIMIT 3`
+**Что выведет:** Таблица с первыми 3 лекарствами: Парацетамол (50 руб, 150 шт, срок 2025-12-31), Нурофен (180 руб, 80 шт, срок 2024-10-15), Амоксициллин (120 руб, 60 шт, срок 2024-08-30). Всего 12 столбцов: ID, название, категория, аптека и т.д.
+
+**Запрос:** `SELECT name, price FROM medicines WHERE price > 200 ORDER BY price DESC`
+**Что выведет:** Список дорогих лекарств от самых дорогих к дешевым: Витрум (580 руб), Арбидол (520 руб), Эспумизан (420 руб), Фастум гель (380 руб), Азитромицин (350 руб), Мезим (320 руб), Кагоцел (310 руб), Бепантен (290 руб), Зиртек (280 руб).
+
+**Запрос:** `SELECT name, quantity FROM medicines WHERE quantity < 50`
+**Что выведет:** Лекарства с низким запасом: Эспумизан (30 шт), Азитромицин (40 шт), Мезим (45 шт).
+
+
+
+**Запрос:** `SELECT m.name, c.category_name FROM medicines m JOIN categories c ON m.category_id = c.category_id WHERE c.category_name = 'Анальгетики'`
+**Что выведет:** Все обезболивающие: Аспирин, Нурофен, Парацетамол с указанием их категории "Анальгетики".
+
+**Запрос:** `SELECT e.full_name, p.pharmacy_name, e.position FROM employees e JOIN pharmacies p ON e.pharmacy_id = p.pharmacy_id WHERE e.position = 'Фармацевт'`
+**Что выведет:** Список всех фармацевтов: Иванов Алексей (Аптека №1), Сидоров Дмитрий (Аптека №2), Васильев Павел (Аптека Здоровье), Алексеев Игорь (Аптека Фарма).
+
+
+**Запрос:** `SELECT COUNT(*) AS total_medicines FROM medicines`
+**Что выведет:** Общее количество лекарств: 20.
+
+**Запрос:** `SELECT SUM(price * quantity) AS total_inventory_value FROM medicines`
+**Что выведет:** Общая стоимость всех запасов лекарств (примерно 240,000 рублей).
+
+**Запрос:** `SELECT manufacturer, COUNT(*) FROM medicines GROUP BY manufacturer HAVING COUNT(*) > 1`
+**Что выведет:** Производители с несколькими лекарствами: Фармстандарт (4 лекарства), Берлин-Хеми (2), Байер (2).
+
+
+**Запрос:** `SELECT SUM(total_price) AS total_revenue FROM sales`
+**Что выведет:** Общая выручка от всех продаж: 4,855 рублей.
+
+**Запрос:** `SELECT COUNT(DISTINCT customer_info) AS unique_customers FROM sales WHERE customer_info IS NOT NULL`
+**Что выведет:** Количество уникальных покупателей: около 10 человек.
+
+**Запрос:** `SELECT m.name, SUM(s.quantity) AS total_sold FROM sales s JOIN medicines m ON s.medicine_id = m.medicine_id GROUP BY m.name ORDER BY total_sold DESC LIMIT 3`
+**Что выведет:** Топ-3 самых продаваемых лекарств: Парацетамол (5 шт), Валидол (5 шт), Амоксициллин (3 шт).
+
+
+
+**Запрос:** `SELECT name FROM medicines WHERE prescription_required = true`
+**Что выведет:** Лекарства, требующие рецепта: Амоксициллин, Азитромицин, Эналаприл, Амлодипин.
+
+**Запрос:** `SELECT name, expiration_date FROM medicines WHERE expiration_date < CURRENT_DATE + 90`
+**Что выведет:** Лекарства, срок годности которых истекает в ближайшие 90 дней: Фастум гель (истекает 30 июля 2024).
+
+**Запрос:** `SELECT * FROM medicines WHERE manufacturer = 'Фармстандарт' AND price < 100`
+**Что выведет:** Дешевые лекарства от Фармстандарта: Парацетамол (50 руб), Активированный уголь (25 руб).
+
+
+
+**Запрос:** `SELECT category_id, AVG(price) AS avg_price FROM medicines GROUP BY category_id ORDER BY avg_price DESC`
+**Что выведет:** Средняя цена по категориям от самой дорогой: Витамины (415 руб), Противовирусные (380 руб), Наружные средства (235 руб) и т.д.
+
+**Запрос:** `SELECT pharmacy_id, SUM(quantity) AS total_stock FROM medicines GROUP BY pharmacy_id`
+**Что выведет:** Общий запас по аптекам: все 5 аптек имеют примерно по 450-500 единиц лекарств.
+
+
+
+**Запрос:** `SELECT name, price FROM medicines WHERE price > (SELECT AVG(price) FROM medicines)`
+**Что выведет:** Лекарства дороже средней цены (205 руб): Амлодипин, Амоксициллин, Компливит, Зиртек, Бепантен, Кагоцел, Мезим, Азитромицин, Фастум гель, Эспумизан, Арбидол, Витрум.
+
+**Запрос:** `SELECT full_name FROM employees WHERE salary > (SELECT AVG(salary) FROM employees)`
+**Что выведет:** Сотрудники с зарплатой выше средней (~51,000 руб): Смирнова Елена (55,000), Петрова Мария (65,000), Кузнецова Анна (53,000), Николаева Ольга (62,000).
+
+
+
+**Запрос:** `SELECT name, expiration_date FROM medicines ORDER BY expiration_date LIMIT 5`
+**Что выведет:** Лекарства с ближайшим сроком годности: Фастум гель (30 июля 2024), Амоксициллин (30 августа 2024), Компливит (15 сентября 2024), Нурофен (15 октября 2024), Валидол (31 октября 2024).
+
+**Запрос:** `SELECT TO_CHAR(sale_date, 'YYYY-MM') AS month, COUNT(*) FROM sales GROUP BY month`
+**Что выведет:** Продажи по месяцам: только январь 2024 (15 продаж).
+
+
+
+**Запрос:** `WITH pharmacy_stats AS (SELECT p.pharmacy_name, COUNT(s.sale_id) as sales_count, SUM(s.total_price) as revenue FROM pharmacies p LEFT JOIN sales s ON p.pharmacy_id = s.pharmacy_id GROUP BY p.pharmacy_name) SELECT * FROM pharmacy_stats ORDER BY revenue DESC`
+**Что выведет:** Рейтинг аптек по выручке: Аптека Фарма (1,470 руб), Аптека №1 Центральная (835 руб), Аптека №2 Северная (700 руб), Аптека №3 Южная (640 руб), Аптека Здоровье (420 руб).
+
+**Запрос:** `SELECT m.name, m.quantity, COALESCE(SUM(s.quantity), 0) as sold_last_month FROM medicines m LEFT JOIN sales s ON m.medicine_id = s.medicine_id AND s.sale_date >= CURRENT_DATE - INTERVAL '30 days' GROUP BY m.medicine_id, m.name, m.quantity HAVING m.quantity > 0`
+**Что выведет:** Для каждого лекарства показывает текущий запас и сколько продано за последние 30 дней.
+
+
+**Запрос:** `INSERT INTO medicines (name, price, quantity) VALUES ('Новое лекарство', 150.00, 50)`
+**Что выведет:** Сообщение "Успешно выполнено. Затронуто строк: 1". Лекарство добавлено.
+
+**Запрос:** `UPDATE medicines SET price = price * 1.1 WHERE category_id = 1`
+**Что выведет:** Сообщение "Успешно выполнено. Затронуто строк: 3". Цены обезболивающих повышены на 10%.
+
+**Запрос:** `DELETE FROM sales WHERE sale_date < '2024-01-01'`
+**Что выведет:** Сообщение "Успешно выполнено. Затронуто строк: 0". Ничего не удалено (все продажи 2024 года).
+
+
+
+**Запрос:** `SELECT table_name FROM information_schema.tables WHERE table_schema = 'public'`
+**Что выведет:** Список всех таблиц: medicines, categories, pharmacies, employees, suppliers, sales, deliveries.
+
+**Запрос:** `SELECT COUNT(*) FROM medicines WHERE quantity = 0`
+**Что выведет:** Количество лекарств с нулевым запасом: 0 (все лекарства есть в наличии).
+
+
+
+**Запрос:** `SELECT * FROM nonexistent_table`
+**Что выведет:** Сообщение об ошибке: "✗ Ошибка SQL: relation "nonexistent_table" does not exist".
+
+**Запрос:** `SELECT name, FROM medicines`
+**Что выведет:** Сообщение об ошибке синтаксиса.
+
+**Запрос:** `SELECT invalid_column FROM medicines`
+**Что выведет:** Сообщение об ошибке: столбец не существует.
+
+
